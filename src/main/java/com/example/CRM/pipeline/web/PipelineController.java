@@ -1,4 +1,5 @@
 package com.example.CRM.pipeline.web;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.pipeline.service.PipelineService;
 import com.example.CRM.user.service.UserService;
@@ -64,7 +65,6 @@ public class PipelineController {
     }
 
     private boolean canManage(Authentication authentication) {
-        return authentication.getAuthorities().stream().anyMatch(a ->
-            a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
+        return CommercialAccessPolicy.canManage(authentication);
     }
 }

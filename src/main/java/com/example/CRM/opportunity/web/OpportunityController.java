@@ -1,4 +1,5 @@
 package com.example.CRM.opportunity.web;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.activity.service.ActivityService;
 import com.example.CRM.client.entity.Client;
@@ -220,7 +221,6 @@ public class OpportunityController {
     }
 
     private boolean canManage(Authentication authentication) {
-        return authentication.getAuthorities().stream().anyMatch(a ->
-            a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
+        return CommercialAccessPolicy.canManage(authentication);
     }
 }

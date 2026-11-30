@@ -1,4 +1,5 @@
 package com.example.CRM.activity.service;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.activity.entity.Activity;
 import com.example.CRM.activity.entity.ActivityPriority;
@@ -287,8 +288,7 @@ public class ActivityService {
     }
 
     private boolean isSales(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-            .anyMatch(authority -> authority.getAuthority().equals("ROLE_SALES"));
+        return CommercialAccessPolicy.isSales(authentication);
     }
 
     private Pageable page(int limit) {

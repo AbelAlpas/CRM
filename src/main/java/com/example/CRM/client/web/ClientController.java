@@ -3,6 +3,8 @@ package com.example.CRM.client.web;
 import com.example.CRM.activity.service.ActivityService;
 import com.example.CRM.client.entity.ClientType;
 import com.example.CRM.client.service.ClientService;
+import com.example.CRM.client.mapper.ClientFormMapper;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 import com.example.CRM.opportunity.service.OpportunityService;
 import jakarta.validation.Valid;
 import java.util.Arrays;
@@ -29,7 +31,8 @@ public class ClientController {
     private final com.example.CRM.user.service.UserService users;
     private final OpportunityService opportunities;
     private final ActivityService activities;
-    public ClientController(ClientService clients, com.example.CRM.user.service.UserService users, OpportunityService opportunities, ActivityService activities) { this.clients = clients; this.users = users; this.opportunities = opportunities; this.activities = activities; }
+    private final ClientFormMapper mapper;
+    public ClientController(ClientService clients, com.example.CRM.user.service.UserService users, OpportunityService opportunities, ActivityService activities, ClientFormMapper mapper) { this.clients = clients; this.users = users; this.opportunities = opportunities; this.activities = activities; this.mapper = mapper; }
 
     @GetMapping
     public String list(@RequestParam(required = false) String q, @RequestParam(required = false) ClientType type, @RequestParam(required = false) Boolean active, @RequestParam(required = false) Long assignedToId, @RequestParam(defaultValue = "0") int page, Authentication authentication, Model model) {
@@ -62,6 +65,6 @@ public class ClientController {
     @PostMapping("/{id}/deactivate") public String deactivate(@PathVariable Long id, Authentication authentication, RedirectAttributes redirect) { clients.deactivate(id, authentication); redirect.addFlashAttribute("successMessage", "Cliente desactivado correctamente."); return "redirect:/clients/" + id; }
 
     private void addCommon(Model model) { model.addAttribute("pageTitle", "Clientes"); model.addAttribute("activeModule", "clients"); model.addAttribute("types", Arrays.asList(ClientType.values())); model.addAttribute("salesUsers", users.findAll()); }
-    private ClientForm toForm(com.example.CRM.client.entity.Client client) { var form = new ClientForm(); form.setClientType(client.getClientType()); form.setFirstName(client.getFirstName()); form.setLastName(client.getLastName()); form.setCompanyName(client.getCompanyName()); form.setDocumentNumber(client.getDocumentNumber()); form.setEmail(client.getEmail()); form.setPhone(client.getPhone()); form.setAddress(client.getAddress()); form.setActive(client.isActive()); form.setAssignedToId(client.getAssignedTo() == null ? null : client.getAssignedTo().getId()); return form; }
-    private boolean canManage(Authentication a) { return a.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_ADMIN") || x.getAuthority().equals("ROLE_MANAGER")); }
+    private ClientForm toForm(com.example.CRM.client.entity.Client client) { return mapper.toForm(client); }
+    private boolean canManage(Authentication a) { return CommercialAccessPolicy.canManage(a); }
 }

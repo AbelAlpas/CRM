@@ -1,4 +1,5 @@
 package com.example.CRM.opportunity.service;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.client.entity.Client;
 import com.example.CRM.client.repository.ClientRepository;
@@ -233,7 +234,7 @@ public class OpportunityService {
     }
 
     private boolean isSales(Authentication authentication) {
-        return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SALES"));
+        return CommercialAccessPolicy.isSales(authentication);
     }
 
     private void copyEditable(String name, String description, java.math.BigDecimal amount, Short probability,

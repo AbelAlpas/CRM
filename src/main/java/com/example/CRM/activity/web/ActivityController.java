@@ -1,4 +1,5 @@
 package com.example.CRM.activity.web;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.activity.entity.ActivityPriority;
 import com.example.CRM.activity.entity.ActivityStatus;
@@ -201,8 +202,6 @@ public class ActivityController {
     }
 
     private boolean canManage(Authentication authentication) {
-        return authentication.getAuthorities().stream().anyMatch(authority ->
-            authority.getAuthority().equals("ROLE_ADMIN")
-                || authority.getAuthority().equals("ROLE_MANAGER"));
+        return CommercialAccessPolicy.canManage(authentication);
     }
 }

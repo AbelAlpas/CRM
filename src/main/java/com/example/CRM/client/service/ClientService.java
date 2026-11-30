@@ -1,6 +1,7 @@
 package com.example.CRM.client.service;
 
 import com.example.CRM.client.entity.Client;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 import com.example.CRM.client.entity.ClientType;
 import com.example.CRM.client.repository.ClientRepository;
 import com.example.CRM.client.web.ClientForm;
@@ -96,8 +97,8 @@ public class ClientService {
     private void assertCanAccess(Client client, Authentication authentication) { if (isSales(authentication) && (client.getAssignedTo() == null || !client.getAssignedTo().getEmail().equalsIgnoreCase(authentication.getName()))) throw new AccessDeniedException("No tienes permiso para acceder a este Cliente"); }
     private User resolveUser(Long id) { return id == null ? null : users.findById(id).orElseThrow(() -> new IllegalArgumentException("Usuario asignado no encontrado")); }
     private User currentUser(Authentication authentication) { return users.findByEmailIgnoreCase(authentication.getName()).orElseThrow(() -> new IllegalArgumentException("Usuario autenticado no encontrado")); }
-    private boolean isSales(Authentication authentication) { return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SALES")); }
-    private boolean isPrivileged(Authentication authentication) { return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER")); }
+    private boolean isSales(Authentication authentication) { return CommercialAccessPolicy.isSales(authentication); }
+    private boolean isPrivileged(Authentication authentication) { return CommercialAccessPolicy.canManage(authentication); }
     private String normalize(String value) { return value == null || value.isBlank() ? null : value.trim(); }
     private String trimToNull(String value) { return value == null || value.isBlank() ? null : value.trim(); }
     private String value(String preferred, String fallback) { return preferred == null || preferred.isBlank() ? fallback : preferred.trim(); }

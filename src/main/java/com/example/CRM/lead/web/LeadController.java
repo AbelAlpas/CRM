@@ -4,6 +4,8 @@ import com.example.CRM.activity.service.ActivityService;
 import com.example.CRM.lead.entity.LeadSource;
 import com.example.CRM.lead.entity.LeadStatus;
 import com.example.CRM.lead.service.LeadService;
+import com.example.CRM.lead.mapper.LeadFormMapper;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 import com.example.CRM.user.service.UserService;
 import com.example.CRM.client.service.ClientService;
 import jakarta.validation.Valid;
@@ -31,8 +33,9 @@ public class LeadController {
     private final UserService users;
     private final ClientService clients;
     private final ActivityService activities;
+    private final LeadFormMapper mapper;
 
-    public LeadController(LeadService leads, UserService users, ClientService clients, ActivityService activities) { this.leads = leads; this.users = users; this.clients = clients; this.activities = activities; }
+    public LeadController(LeadService leads, UserService users, ClientService clients, ActivityService activities, LeadFormMapper mapper) { this.leads = leads; this.users = users; this.clients = clients; this.activities = activities; this.mapper = mapper; }
 
     @GetMapping
     public String list(@RequestParam(required = false) String q, @RequestParam(required = false) LeadStatus status,
@@ -68,7 +71,7 @@ public class LeadController {
     public String changeStatus(@PathVariable Long id, @RequestParam LeadStatus status, Authentication authentication, RedirectAttributes redirect) { leads.changeStatus(id, status, authentication); redirect.addFlashAttribute("successMessage", "Estado actualizado correctamente."); return "redirect:/leads/" + id; }
 
     private void addCommonModel(Model model) { model.addAttribute("pageTitle", "Leads"); model.addAttribute("activeModule", "leads"); model.addAttribute("statuses", Arrays.stream(LeadStatus.values()).filter(s -> s != LeadStatus.CONVERTED).toList()); model.addAttribute("sources", LeadSource.values()); model.addAttribute("salesUsers", users.findAll()); }
-    private LeadForm toForm(com.example.CRM.lead.entity.Lead lead) { var form = new LeadForm(); form.setFirstName(lead.getFirstName()); form.setLastName(lead.getLastName()); form.setCompanyName(lead.getCompanyName()); form.setEmail(lead.getEmail()); form.setPhone(lead.getPhone()); form.setSource(lead.getSource()); form.setStatus(lead.getStatus()); form.setNotes(lead.getNotes()); form.setAssignedToId(lead.getAssignedTo() == null ? null : lead.getAssignedTo().getId()); return form; }
-    private boolean canManage(Authentication a) { return a.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_ADMIN") || x.getAuthority().equals("ROLE_MANAGER")); }
-    private boolean isAssignedSales(com.example.CRM.lead.entity.Lead lead, Authentication a) { return a.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_SALES")) && lead.getAssignedTo() != null && lead.getAssignedTo().getEmail().equalsIgnoreCase(a.getName()); }
+    private LeadForm toForm(com.example.CRM.lead.entity.Lead lead) { return mapper.toForm(lead); }
+    private boolean canManage(Authentication a) { return CommercialAccessPolicy.canManage(a); }
+    private boolean isAssignedSales(com.example.CRM.lead.entity.Lead lead, Authentication a) { return CommercialAccessPolicy.isSales(a) && lead.getAssignedTo() != null && CommercialAccessPolicy.isAssignedTo(lead.getAssignedTo().getEmail(), a); }
 }

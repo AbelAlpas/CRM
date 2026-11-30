@@ -1,4 +1,5 @@
 package com.example.CRM.dashboard.service;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 
 import com.example.CRM.activity.entity.Activity;
 import com.example.CRM.activity.repository.ActivityRepository;
@@ -252,8 +253,7 @@ public class DashboardService {
     }
 
     private boolean isSales(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-            .anyMatch(authority -> authority.getAuthority().equals("ROLE_SALES"));
+        return CommercialAccessPolicy.isSales(authentication);
     }
 
     private BigDecimal closureRate(long won, long lost) {

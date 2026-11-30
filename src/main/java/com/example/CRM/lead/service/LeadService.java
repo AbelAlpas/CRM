@@ -5,6 +5,7 @@ import com.example.CRM.lead.entity.LeadSource;
 import com.example.CRM.lead.entity.LeadStatus;
 import com.example.CRM.lead.repository.LeadRepository;
 import com.example.CRM.lead.web.LeadForm;
+import com.example.CRM.security.policy.CommercialAccessPolicy;
 import com.example.CRM.user.entity.User;
 import com.example.CRM.user.repository.UserRepository;
 import java.util.Set;
@@ -97,8 +98,8 @@ public class LeadService {
         }
     }
 
-    private boolean isSales(Authentication authentication) { return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SALES")); }
-    private boolean isPrivileged(Authentication authentication) { return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER")); }
+    private boolean isSales(Authentication authentication) { return CommercialAccessPolicy.isSales(authentication); }
+    private boolean isPrivileged(Authentication authentication) { return CommercialAccessPolicy.canManage(authentication); }
     private String normalize(String value) { return value == null || value.isBlank() ? null : value.trim(); }
     private String trimToNull(String value) { return value == null || value.isBlank() ? null : value.trim(); }
 }
